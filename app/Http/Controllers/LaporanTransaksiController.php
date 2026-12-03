@@ -15,7 +15,12 @@ class LaporanTransaksiController extends Controller
 
     public function index()
     {
-        return view('pages.laporan-transaksi.index');
+        $from = now()->startOfMonth()->toDateString();
+        $to = now()->toDateString();
+
+        return view('pages.laporan-transaksi.index', [
+            'initial' => $this->transactionReportService->getReport(Auth::id(), $from, $to),
+        ]);
     }
 
     public function data(Request $request): JsonResponse

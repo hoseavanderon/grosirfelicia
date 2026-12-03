@@ -1,8 +1,8 @@
-function incomingGoodsForm(initialDraft = []) {
+function incomingGoodsForm(initialDraft = [], initialProducts = null) {
     return {
         rows: [],
-        products: [],
-        productsLoading: true,
+        products: initialProducts || [],
+        productsLoading: !initialProducts,
         submitting: false,
         invalidRowIds: [],
         submitConfirmOpen: false,
@@ -28,7 +28,9 @@ function incomingGoodsForm(initialDraft = []) {
                 this.addRow();
             }
 
-            this.loadProducts();
+            if (!initialProducts) {
+                this.loadProducts();
+            }
             this.bindNavigationGuard();
             this.pushHistoryState();
             this.bindProductMenuListeners();
@@ -344,6 +346,12 @@ function incomingGoodsForm(initialDraft = []) {
 
             document.addEventListener("click", this.linkClickHandler, true);
 
+            window.addEventListener(
+                "app:before-swap",
+                () => this.disableNavigationGuard(),
+                { once: true },
+            );
+
             this.beforeUnloadHandler = (event) => {
                 if (!this.hasDraft()) {
                     return;
@@ -360,6 +368,7 @@ function incomingGoodsForm(initialDraft = []) {
                     return;
                 }
 
+                window.__blockAppPopstate = true;
                 history.pushState({ incomingGoodsDraft: true }, "");
                 this.pendingNavigation = document.referrer || "/home";
                 this.leaveConfirmOpen = true;
@@ -394,9 +403,18 @@ function incomingGoodsForm(initialDraft = []) {
             this.leaveConfirmOpen = false;
             this.pendingNavigation = null;
 
-            if (target) {
-                window.location.href = target;
+            if (!target) {
+                return;
             }
+
+            this.disableNavigationGuard();
+
+            if (window.appNavigate) {
+                window.appNavigate(target);
+                return;
+            }
+
+            window.location.href = target;
         },
 
         validateRows() {
@@ -489,9 +507,14 @@ function incomingGoodsForm(initialDraft = []) {
 
                 await this.markSubmissionComplete();
 
-                window.location.replace(
-                    data.redirect || "/barang-masuk/history",
-                );
+                const target = data.redirect || "/barang-masuk/history";
+
+                if (window.appNavigate) {
+                    window.appNavigate(target, { replace: true });
+                    return;
+                }
+
+                window.location.replace(target);
                 return;
             } catch (error) {
                 console.error(error);

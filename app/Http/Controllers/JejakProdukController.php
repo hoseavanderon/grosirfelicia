@@ -16,12 +16,21 @@ class JejakProdukController extends Controller
 
     public function index()
     {
-        return view('pages.jejak-produk.index');
+        return view('pages.jejak-produk.index', [
+            'products' => $this->productChoices(),
+        ]);
     }
 
     public function products(): JsonResponse
     {
-        $products = Product::query()
+        return response()->json([
+            'products' => $this->productChoices(),
+        ]);
+    }
+
+    protected function productChoices()
+    {
+        return Product::query()
             ->where('user_id', Auth::id())
             ->orderBy('sort_order')
             ->orderBy('nama_produk')
@@ -31,10 +40,6 @@ class JejakProdukController extends Controller
                 'name' => $product->nama_produk,
             ])
             ->values();
-
-        return response()->json([
-            'products' => $products,
-        ]);
     }
 
     public function data(Request $request): JsonResponse

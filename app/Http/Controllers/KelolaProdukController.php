@@ -14,7 +14,15 @@ class KelolaProdukController extends Controller
 
     public function index()
     {
-        return view('pages.produk.index');
+        $userId = Auth::id();
+
+        return view('pages.produk.index', [
+            'initial' => [
+                'bestSellers' => $this->analytics->bestSellers($userId),
+                'expiring' => $this->analytics->expiringSoon($userId),
+                'critical' => $this->analytics->criticalStock($userId),
+            ],
+        ]);
     }
 
     public function bestSellers(): JsonResponse

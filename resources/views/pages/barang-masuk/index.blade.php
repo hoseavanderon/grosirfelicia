@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <div x-data="incomingGoodsForm(@js($draft))" lang="id-ID" class="barang-masuk-page space-y-6">
+    <div x-data="incomingGoodsForm(@js($draft), @js($products))" lang="id-ID" class="barang-masuk-page space-y-6">
 
         <div class="barang-masuk-header">
             <h1 class="barang-masuk-title theme-text">Barang Masuk</h1>

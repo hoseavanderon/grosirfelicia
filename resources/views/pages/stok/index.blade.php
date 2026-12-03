@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <div x-data="stokAuditPage()" class="stok-page space-y-6">
+    <div x-data="stokAuditPage(@js($initial))" class="stok-page space-y-6">
 
         <div class="stok-sticky-toolbar surface-card rounded-3xl p-4 shadow-sm sm:p-5">
             <div class="stok-toolbar-layout">

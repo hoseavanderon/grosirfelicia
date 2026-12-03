@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <div x-data="produkDashboard()" class="produk-page space-y-6">
+    <div x-data="produkDashboard(@js($initial))" class="produk-page space-y-6">
 
         <div class="produk-header">
             <h1 class="produk-title theme-text">Kelola Produk</h1>

@@ -11,9 +11,16 @@ use App\Http\Controllers\RiwayatTransaksiController;
 use App\Http\Controllers\KelolaProdukController;
 use App\Http\Controllers\LaporanTransaksiController;
 use App\Http\Controllers\TransactionController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('home');
+    }
+
+    return redirect()->route('login');
+});
 
 Route::group(['middleware' => 'auth'], function () {
     Route::get('/home', [HomeController::class, 'index'])

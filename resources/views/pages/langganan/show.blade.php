@@ -9,7 +9,7 @@
 
 @section('content')
 
-    <div x-data="langgananDetailPage({{ $customer->id }})" class="langganan-page space-y-6">
+    <div x-data="langgananDetailPage({{ $customer->id }}, @js($initial))" class="langganan-page space-y-6">
 
         <a href="{{ route('langganan') }}" class="langganan-back-link">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"

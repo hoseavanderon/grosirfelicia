@@ -422,6 +422,8 @@
         <input type="email" name="email" id="login-email">
 
         <input type="password" name="password" id="login-password">
+
+        <input type="hidden" name="remember" value="1">
     </form>
 </body>
 

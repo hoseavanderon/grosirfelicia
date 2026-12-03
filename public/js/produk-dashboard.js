@@ -1,18 +1,24 @@
-function produkDashboard() {
+function produkDashboard(initial = null) {
+    const seeded = initial !== null;
+
     return {
-        bestSellers: [],
-        bestSellersLoading: true,
+        bestSellers: initial?.bestSellers || [],
+        bestSellersLoading: !seeded,
 
-        expiring: [],
-        expiringLoading: true,
+        expiring: initial?.expiring || [],
+        expiringLoading: !seeded,
 
-        critical: [],
-        criticalLoading: true,
+        critical: initial?.critical || [],
+        criticalLoading: !seeded,
 
         copyingExpiring: false,
         copyingCritical: false,
 
         init() {
+            if (seeded) {
+                return;
+            }
+
             this.loadBestSellers();
             this.loadExpiring();
             this.loadCritical();

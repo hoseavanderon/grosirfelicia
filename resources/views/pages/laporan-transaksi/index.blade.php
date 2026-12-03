@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <div x-data="laporanTransaksiPage()" class="laporan-page space-y-6">
+    <div x-data="laporanTransaksiPage(@js($initial))" class="laporan-page space-y-6">
 
         <div class="laporan-header">
             <h1 class="laporan-title theme-text">Laporan Transaksi</h1>

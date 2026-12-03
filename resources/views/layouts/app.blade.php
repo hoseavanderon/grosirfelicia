@@ -52,7 +52,7 @@
 
     @stack('overlays')
 
-    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
     <script src="{{ asset('js/pwa-register.js') }}"></script>
 
     @stack('scripts')

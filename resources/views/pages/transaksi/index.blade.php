@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <div x-data="transaksiPage(@js($employees))" class="space-y-6">
+    <div x-data="transaksiPage(@js($employees), @js($initialTransactions))" class="space-y-6">
 
         <div class="printer-status-bar"
             :class="{

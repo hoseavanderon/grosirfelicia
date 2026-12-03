@@ -1,5 +1,5 @@
 /* Grosir Felicia PWA service worker — conservative caching only */
-const CACHE_VERSION = "gf-static-v2";
+const CACHE_VERSION = "gf-static-v3";
 const STATIC_CACHE = CACHE_VERSION;
 
 const STATIC_PATH_PREFIXES = ["/css/", "/js/", "/icons/"];

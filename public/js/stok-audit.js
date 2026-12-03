@@ -1,4 +1,4 @@
-function stokAuditPage() {
+function stokAuditPage(initial = null) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -15,17 +15,36 @@ function stokAuditPage() {
         displayMonth: new Date(today),
         weekdays: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
 
-        providers: [],
+        providers: initial?.providers || [],
         openProviders: {},
 
         init() {
-            this.loadData();
+            window.__stokAuditPage = this;
 
-            document.addEventListener("visibilitychange", () => {
-                if (document.visibilityState === "visible") {
-                    this.loadData();
-                }
-            });
+            if (initial?.providers) {
+                this.restoreLocalProgress();
+            } else {
+                this.loadData();
+            }
+
+            window.addEventListener(
+                "app:before-swap",
+                () => {
+                    if (window.__stokAuditPage === this) {
+                        window.__stokAuditPage = null;
+                    }
+                },
+                { once: true },
+            );
+
+            if (!window.__stokAuditVisibilityBound) {
+                window.__stokAuditVisibilityBound = true;
+                document.addEventListener("visibilitychange", () => {
+                    if (document.visibilityState === "visible") {
+                        window.__stokAuditPage?.loadData();
+                    }
+                });
+            }
         },
 
         get formattedDate() {

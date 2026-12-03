@@ -1,4 +1,4 @@
-function langgananDetailPage(customerId) {
+function langgananDetailPage(customerId, initial = null) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -13,19 +13,21 @@ function langgananDetailPage(customerId) {
     return {
         ...datePicker,
         customerId,
-        loading: true,
+        loading: !initial,
         detailModalOpen: false,
         selectedTransaction: null,
-        stats: {
+        stats: initial?.stats || {
             total_spending: 0,
             total_orders: 0,
             total_items: 0,
             largest_transaction: 0,
         },
-        transactions: [],
+        transactions: initial?.transactions || [],
 
         init() {
-            this.fetchData();
+            if (!initial) {
+                this.fetchData();
+            }
         },
 
         formatRupiah(value) {

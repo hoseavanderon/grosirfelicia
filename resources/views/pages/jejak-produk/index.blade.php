@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <div x-data="jejakProdukPage()" class="jejak-page space-y-6">
+    <div x-data="jejakProdukPage(@js($products))" class="jejak-page space-y-6">
 
         <div class="jejak-header">
             <h1 class="jejak-title theme-text">Jejak Barang</h1>

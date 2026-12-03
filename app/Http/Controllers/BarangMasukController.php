@@ -24,17 +24,27 @@ class BarangMasukController extends Controller
     {
         return view('pages.barang-masuk.index', [
             'draft' => Session::get(self::draftKey(), []),
+            'products' => $this->productChoices(),
         ]);
     }
 
     public function history()
     {
-        return view('pages.barang-masuk.history');
+        return view('pages.barang-masuk.history', [
+            'records' => $this->historyRecords(),
+        ]);
     }
 
     public function products(): JsonResponse
     {
-        $products = Product::query()
+        return response()->json([
+            'products' => $this->productChoices(),
+        ]);
+    }
+
+    protected function productChoices()
+    {
+        return Product::query()
             ->where('user_id', Auth::id())
             ->orderBy('sort_order')
             ->get(['id', 'nama_produk'])
@@ -43,10 +53,6 @@ class BarangMasukController extends Controller
                 'name' => $product->nama_produk,
             ])
             ->values();
-
-        return response()->json([
-            'products' => $products,
-        ]);
     }
 
     public function saveDraft(Request $request): JsonResponse
@@ -97,6 +103,13 @@ class BarangMasukController extends Controller
 
     public function historyList(): JsonResponse
     {
+        return response()->json([
+            'records' => $this->historyRecords(),
+        ]);
+    }
+
+    protected function historyRecords()
+    {
         $records = BarangMasukLog::query()
             ->where('user_id', Auth::id())
             ->select([
@@ -119,9 +132,7 @@ class BarangMasukController extends Controller
             })
             ->values();
 
-        return response()->json([
-            'records' => $records,
-        ]);
+        return $records;
     }
 
     public function showByDate(string $date): JsonResponse

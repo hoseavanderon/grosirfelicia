@@ -187,11 +187,12 @@ async function shareBarcodeImage(canvas, filename) {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-function transaksiPage(employees = []) {
+function transaksiPage(employees = [], initial = null) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const paymentOptions = [
+        { value: "belum_bayar", label: "Belum Bayar" },
         { value: "cash", label: "Sudah Bayar - Cash" },
         { value: "tf", label: "Sudah Bayar - TF" },
     ];
@@ -248,9 +249,9 @@ function transaksiPage(employees = []) {
         editCustomerSearchTimer: null,
         editCustomerSearchAbort: null,
 
-        transactions: [],
-        transactionCount: 0,
-        totalAmount: 0,
+        transactions: initial?.transactions || [],
+        transactionCount: initial?.transaction_count || 0,
+        totalAmount: initial?.total_amount || 0,
         paymentOptions,
 
         fromDate: null,
@@ -259,7 +260,9 @@ function transaksiPage(employees = []) {
         weekdays: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
 
         init() {
-            this.fetchTransactions();
+            if (!initial) {
+                this.fetchTransactions();
+            }
             this.bindPrinterUi();
         },
 

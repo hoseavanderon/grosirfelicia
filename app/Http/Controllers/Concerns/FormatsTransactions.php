@@ -112,6 +112,11 @@ trait FormatsTransactions
     protected function paymentMeta(?string $metode): array
     {
         return match ($metode) {
+            'belum_bayar' => [
+                'label' => 'Belum Bayar',
+                'class' => 'badge-unpaid',
+                'copy_status' => '',
+            ],
             'cash' => [
                 'label' => 'Lunas - Cash',
                 'class' => 'badge-paid-cash',

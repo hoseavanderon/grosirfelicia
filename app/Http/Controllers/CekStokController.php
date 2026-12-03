@@ -15,7 +15,9 @@ class CekStokController extends Controller
 
     public function index()
     {
-        return view('pages.stok.index');
+        return view('pages.stok.index', [
+            'initial' => $this->stockAuditService->loadAuditData(Auth::id()),
+        ]);
     }
 
     public function data()

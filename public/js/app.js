@@ -160,3 +160,342 @@ document.addEventListener("DOMContentLoaded", () => {
         dropdownMenu?.classList.remove("show");
     });
 });
+
+(function () {
+    const cache = new Map();
+    const inflight = new Map();
+    const cacheTtl = 20000;
+    let navToken = 0;
+    let shownUrl = window.location.href;
+    const nativeFetch = window.fetch.bind(window);
+
+    window.fetch = async function (input, init) {
+        const response = await nativeFetch(input, init);
+        const method = String(init?.method || "GET").toUpperCase();
+        const url = typeof input === "string" ? input : input?.url || "";
+
+        if (
+            method !== "GET" &&
+            method !== "HEAD" &&
+            response.ok &&
+            !url.includes("/draft")
+        ) {
+            cache.clear();
+        }
+
+        return response;
+    };
+
+    function cacheKey(url) {
+        const parsed = new URL(url, window.location.href);
+        return parsed.pathname + parsed.search;
+    }
+
+    function isSkippableLink(anchor, event) {
+        if (!anchor || !anchor.getAttribute("href")) {
+            return true;
+        }
+
+        if (
+            event &&
+            (event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey)
+        ) {
+            return true;
+        }
+
+        if (anchor.target && anchor.target !== "_self") {
+            return true;
+        }
+
+        if (anchor.hasAttribute("download")) {
+            return true;
+        }
+
+        const href = anchor.getAttribute("href");
+
+        if (
+            href.startsWith("#") ||
+            href.startsWith("javascript:") ||
+            href.startsWith("mailto:") ||
+            href.startsWith("tel:")
+        ) {
+            return true;
+        }
+
+        const url = new URL(anchor.href, window.location.href);
+
+        if (url.origin !== window.location.origin) {
+            return true;
+        }
+
+        if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+            return true;
+        }
+
+        return false;
+    }
+
+    function loadDocument(url) {
+        const key = cacheKey(url);
+        const cached = cache.get(key);
+
+        if (cached && Date.now() - cached.at < cacheTtl) {
+            return Promise.resolve(cached);
+        }
+
+        if (inflight.has(key)) {
+            return inflight.get(key);
+        }
+
+        const request = nativeFetch(url, {
+            headers: { Accept: "text/html" },
+            credentials: "same-origin",
+        })
+            .then(async (response) => {
+                const html = await response.text();
+                const record = {
+                    html,
+                    url: response.url,
+                    redirected: response.redirected,
+                    at: Date.now(),
+                };
+                const type = response.headers.get("content-type") || "";
+
+                if (response.ok && !response.redirected && type.includes("text/html")) {
+                    cache.set(key, record);
+                }
+
+                return record;
+            })
+            .finally(() => inflight.delete(key));
+
+        inflight.set(key, request);
+
+        return request;
+    }
+
+    function prefetch(url) {
+        if (!url) {
+            return;
+        }
+
+        const parsed = new URL(url, window.location.href);
+
+        if (
+            parsed.origin !== window.location.origin ||
+            parsed.pathname === "/admin" ||
+            parsed.pathname.startsWith("/admin/")
+        ) {
+            return;
+        }
+
+        loadDocument(parsed.href).catch(() => {});
+    }
+
+    function prefetchMenu() {
+        document.querySelectorAll(".sidebar-menu a.menu-item").forEach((link) => {
+            if (link.pathname === "/admin" || link.pathname.startsWith("/admin/")) {
+                return;
+            }
+
+            prefetch(link.href);
+        });
+    }
+
+    function scriptAlreadyLoaded(src) {
+        return [...document.scripts].some((script) => script.src === src);
+    }
+
+    function ensureStyles(doc) {
+        doc.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+            const href = new URL(link.getAttribute("href"), doc.baseURI).href;
+
+            if ([...document.querySelectorAll('link[rel="stylesheet"]')].some((existing) => existing.href === href)) {
+                return;
+            }
+
+            const next = document.createElement("link");
+            next.rel = "stylesheet";
+            next.href = href;
+            document.head.appendChild(next);
+        });
+    }
+
+    async function ensureScripts(doc) {
+        const scripts = [...doc.querySelectorAll("body script")];
+
+        for (const script of scripts) {
+            const srcAttr = script.getAttribute("src");
+
+            if (srcAttr) {
+                const src = new URL(srcAttr, doc.baseURI).href;
+
+                if (scriptAlreadyLoaded(src)) {
+                    continue;
+                }
+
+                await new Promise((resolve) => {
+                    const next = document.createElement("script");
+                    next.src = src;
+                    next.onload = resolve;
+                    next.onerror = resolve;
+                    document.body.appendChild(next);
+                });
+
+                continue;
+            }
+
+            const code = script.textContent;
+
+            if (!code || !code.trim()) {
+                continue;
+            }
+
+            const next = document.createElement("script");
+            next.textContent = code;
+            document.body.appendChild(next);
+        }
+    }
+
+    function syncActiveMenu(doc) {
+        const nextLinks = [...doc.querySelectorAll(".sidebar-menu a.menu-item")];
+        const currentLinks = [...document.querySelectorAll(".sidebar-menu a.menu-item")];
+
+        nextLinks.forEach((link, index) => {
+            currentLinks[index]?.classList.toggle("active", link.classList.contains("active"));
+        });
+    }
+
+    async function navigate(url, options = {}) {
+        const target = new URL(url, window.location.href);
+
+        if (target.origin !== window.location.origin) {
+            window.location.href = target.href;
+            return;
+        }
+
+        if (cacheKey(target.href) === cacheKey(shownUrl)) {
+            return;
+        }
+
+        const token = ++navToken;
+
+        let record;
+
+        try {
+            record = await loadDocument(target.href);
+        } catch (error) {
+            window.location.href = target.href;
+            return;
+        }
+
+        if (token !== navToken) {
+            return;
+        }
+
+        const finalUrl = new URL(record.url, window.location.href);
+
+        if (finalUrl.pathname === "/login" || finalUrl.pathname.startsWith("/login/")) {
+            window.location.href = finalUrl.href;
+            return;
+        }
+
+        const doc = new DOMParser().parseFromString(record.html, "text/html");
+        const nextMain = doc.querySelector("main.app-content");
+        const main = document.querySelector("main.app-content");
+
+        if (!nextMain || !main) {
+            window.location.href = target.href;
+            return;
+        }
+
+        window.dispatchEvent(new CustomEvent("app:before-swap"));
+
+        if (window.Alpine && typeof window.Alpine.destroyTree === "function") {
+            window.Alpine.destroyTree(main);
+        }
+
+        ensureStyles(doc);
+        document.title = doc.title;
+        main.innerHTML = nextMain.innerHTML;
+        await ensureScripts(doc);
+
+        if (token !== navToken) {
+            return;
+        }
+
+        if (window.Alpine && typeof window.Alpine.initTree === "function") {
+            window.Alpine.initTree(main);
+        }
+
+        syncActiveMenu(doc);
+        document.getElementById("sidebar")?.classList.remove("show");
+        document.getElementById("sidebarOverlay")?.classList.remove("show");
+        document.getElementById("userDropdownMenu")?.classList.remove("show");
+        window.scrollTo(0, 0);
+
+        shownUrl = target.href;
+
+        if (options.replace) {
+            history.replaceState({ appNav: true }, "", target.href);
+        } else if (options.push !== false) {
+            history.pushState({ appNav: true }, "", target.href);
+        }
+    }
+
+    window.appNavigate = navigate;
+
+    document.addEventListener("click", (event) => {
+        const anchor = event.target.closest?.("a[href]");
+
+        if (isSkippableLink(anchor, event)) {
+            return;
+        }
+
+        const url = new URL(anchor.href, window.location.href);
+
+        if (url.pathname === window.location.pathname && url.search === window.location.search) {
+            document.getElementById("sidebar")?.classList.remove("show");
+            document.getElementById("sidebarOverlay")?.classList.remove("show");
+            return;
+        }
+
+        event.preventDefault();
+        navigate(url.href);
+    });
+
+    document.addEventListener("pointerenter", (event) => {
+        const anchor = event.target.closest?.("a[href]");
+
+        if (isSkippableLink(anchor)) {
+            return;
+        }
+
+        prefetch(anchor.href);
+    }, true);
+
+    window.addEventListener("popstate", () => {
+        setTimeout(() => {
+            if (window.__blockAppPopstate) {
+                window.__blockAppPopstate = false;
+                return;
+            }
+
+            navigate(window.location.href, { push: false });
+        }, 0);
+    });
+
+    window.addEventListener("load", () => {
+        if ("requestIdleCallback" in window) {
+            requestIdleCallback(() => prefetchMenu());
+            return;
+        }
+
+        setTimeout(prefetchMenu, 300);
+    });
+})();

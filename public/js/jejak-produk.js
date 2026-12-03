@@ -1,4 +1,4 @@
-function jejakProdukPage() {
+function jejakProdukPage(initialProducts = null) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -6,8 +6,8 @@ function jejakProdukPage() {
     weekAgo.setDate(weekAgo.getDate() - 7);
 
     return {
-        products: [],
-        productsLoading: true,
+        products: initialProducts || [],
+        productsLoading: !initialProducts,
         productDropdownOpen: false,
         productQuery: "",
         selectedProduct: null,
@@ -35,7 +35,9 @@ function jejakProdukPage() {
         init() {
             this.pendingFromDate = new Date(this.fromDate);
             this.pendingToDate = new Date(this.toDate);
-            this.loadProducts();
+            if (!initialProducts) {
+                this.loadProducts();
+            }
 
             this.$watch("selectedProduct", () => this.tryAutoSearch());
             this.$watch("fromDate", () => this.tryAutoSearch());

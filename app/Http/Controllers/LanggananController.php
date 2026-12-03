@@ -23,13 +23,21 @@ class LanggananController extends Controller
         return view('pages.langganan.index', compact('customers'));
     }
 
-    public function show(int $id)
+    public function show(Request $request, int $id)
     {
         $customer = Customer::query()
             ->where('user_id', Auth::id())
             ->findOrFail($id);
 
-        return view('pages.langganan.show', compact('customer'));
+        [$start, $end] = $this->resolveDateRange($request);
+
+        return view('pages.langganan.show', [
+            'customer' => $customer,
+            'initial' => [
+                'stats' => $this->customerStats($id, $start, $end),
+                'transactions' => $this->customerTransactions($id, $start, $end),
+            ],
+        ]);
     }
 
     public function data(Request $request, int $id)

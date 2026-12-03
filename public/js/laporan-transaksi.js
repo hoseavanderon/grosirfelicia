@@ -1,12 +1,12 @@
-function laporanTransaksiPage() {
+function laporanTransaksiPage(initial = null) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 
     return {
-        loading: true,
-        dataReady: false,
+        loading: !initial,
+        dataReady: Boolean(initial),
         chartInstance: null,
         chartTransitioning: false,
         activeTab: "sales",
@@ -25,7 +25,7 @@ function laporanTransaksiPage() {
         pendingToDate: null,
         weekdays: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
 
-        summary: {
+        summary: initial?.summary || {
             total_transactions: 0,
             total_sales: 0,
             unique_stores: 0,
@@ -37,21 +37,21 @@ function laporanTransaksiPage() {
             unique_stores: 0,
             total_items_sold: 0,
         },
-        charts: {
+        charts: initial?.charts || {
             labels: [],
             sales: [],
             items_sold: [],
             transactions: [],
             categories: { labels: [], values: [] },
         },
-        chartStats: {
+        chartStats: initial?.chart_stats || {
             sales: { total: 0, average: 0, peak: 0 },
             items_sold: { total: 0, average: 0, peak: 0 },
             transactions: { total: 0, average: 0, peak: 0 },
             categories: { total: 0, average: 0, peak: 0 },
         },
-        topCustomers: [],
-        bestProducts: [],
+        topCustomers: initial?.top_customers || [],
+        bestProducts: initial?.best_products || [],
 
         chartTabs: [
             { id: "sales", label: "Penjualan" },
@@ -66,6 +66,18 @@ function laporanTransaksiPage() {
 
             this.$watch("fromDate", () => this.fetchReport());
             this.$watch("toDate", () => this.fetchReport());
+
+            window.addEventListener(
+                "app:before-swap",
+                () => this.destroyChart(),
+                { once: true },
+            );
+
+            if (initial) {
+                this.animateSummaryCards();
+                this.$nextTick(() => this.renderChart());
+                return;
+            }
 
             this.fetchReport();
         },

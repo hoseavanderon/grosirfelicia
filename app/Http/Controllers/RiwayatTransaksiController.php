@@ -12,7 +12,7 @@ class RiwayatTransaksiController extends Controller
 {
     use FormatsTransactions;
 
-    public function index()
+    public function index(Request $request)
     {
         $employees = Employee::query()
             ->where('is_active', true)
@@ -21,10 +21,16 @@ class RiwayatTransaksiController extends Controller
 
         return view('pages.transaksi.index', [
             'employees' => $employees,
+            'initialTransactions' => $this->transactionListPayload($request),
         ]);
     }
 
     public function list(Request $request)
+    {
+        return response()->json($this->transactionListPayload($request));
+    }
+
+    protected function transactionListPayload(Request $request): array
     {
         $query = Transaction::query()
             ->with([
@@ -63,17 +69,17 @@ class RiwayatTransaksiController extends Controller
             ->map(fn (Transaction $transaction) => $this->formatTransaction($transaction))
             ->values();
 
-        return response()->json([
+        return [
             'transactions' => $transactions,
             'total_amount' => $transactions->sum('amount'),
             'transaction_count' => $transactions->count(),
-        ]);
+        ];
     }
 
     public function updatePayment(Request $request, int $id)
     {
         $validated = $request->validate([
-            'metode_pembayaran' => ['required', 'in:cash,tf'],
+            'metode_pembayaran' => ['required', 'in:belum_bayar,cash,tf'],
         ]);
 
         $transaction = Transaction::query()

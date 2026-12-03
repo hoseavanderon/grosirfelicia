@@ -1,7 +1,7 @@
-function incomingGoodsHistory() {
+function incomingGoodsHistory(initialRecords = null) {
     return {
-        loading: true,
-        records: [],
+        loading: !initialRecords,
+        records: initialRecords || [],
         detailModalOpen: false,
         deleteConfirmOpen: false,
         selectedRecord: null,
@@ -10,7 +10,9 @@ function incomingGoodsHistory() {
         detailLoading: false,
 
         init() {
-            this.fetchHistory();
+            if (!initialRecords) {
+                this.fetchHistory();
+            }
         },
 
         async fetchHistory() {
