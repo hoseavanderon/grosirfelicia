@@ -307,43 +307,70 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function assetUrl(value, base) {
+        try {
+            return new URL(value, base).href;
+        } catch (error) {
+            return new URL(value, window.location.href).href;
+        }
+    }
+
     function scriptAlreadyLoaded(src) {
         return [...document.scripts].some((script) => script.src === src);
     }
 
-    function ensureStyles(doc) {
-        doc.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
-            const href = new URL(link.getAttribute("href"), doc.baseURI).href;
+    async function ensureStyles(doc, base) {
+        const pending = [];
 
-            if ([...document.querySelectorAll('link[rel="stylesheet"]')].some((existing) => existing.href === href)) {
+        doc.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
+            const hrefAttr = link.getAttribute("href");
+
+            if (!hrefAttr) {
                 return;
             }
 
-            const next = document.createElement("link");
-            next.rel = "stylesheet";
-            next.href = href;
-            document.head.appendChild(next);
+            const href = assetUrl(hrefAttr, base);
+            const existing = [...document.querySelectorAll('link[rel="stylesheet"]')].some(
+                (item) => item.href === href,
+            );
+
+            if (existing) {
+                return;
+            }
+
+            pending.push(
+                new Promise((resolve) => {
+                    const next = document.createElement("link");
+                    next.rel = "stylesheet";
+                    next.href = href;
+                    next.onload = () => resolve();
+                    next.onerror = () => resolve();
+                    document.head.appendChild(next);
+                }),
+            );
         });
+
+        await Promise.all(pending);
     }
 
-    async function ensureScripts(doc) {
+    async function ensureScripts(doc, base) {
         const scripts = [...doc.querySelectorAll("body script")];
 
         for (const script of scripts) {
             const srcAttr = script.getAttribute("src");
 
             if (srcAttr) {
-                const src = new URL(srcAttr, doc.baseURI).href;
+                const src = assetUrl(srcAttr, base);
 
                 if (scriptAlreadyLoaded(src)) {
                     continue;
                 }
 
-                await new Promise((resolve) => {
+                await new Promise((resolve, reject) => {
                     const next = document.createElement("script");
                     next.src = src;
-                    next.onload = resolve;
-                    next.onerror = resolve;
+                    next.onload = () => resolve();
+                    next.onerror = () => reject(new Error("Gagal memuat " + src));
                     document.body.appendChild(next);
                 });
 
@@ -414,19 +441,36 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        window.dispatchEvent(new CustomEvent("app:before-swap"));
+        const base = record.url || target.href;
 
-        if (window.Alpine && typeof window.Alpine.destroyTree === "function") {
-            window.Alpine.destroyTree(main);
+        try {
+            await ensureStyles(doc, base);
+            await ensureScripts(doc, base);
+        } catch (error) {
+            window.location.href = target.href;
+            return;
         }
-
-        ensureStyles(doc);
-        document.title = doc.title;
-        main.innerHTML = nextMain.innerHTML;
-        await ensureScripts(doc);
 
         if (token !== navToken) {
             return;
+        }
+
+        window.dispatchEvent(new CustomEvent("app:before-swap"));
+        document.title = doc.title;
+
+        const swapContent = () => {
+            if (window.Alpine && typeof window.Alpine.destroyTree === "function") {
+                window.Alpine.destroyTree(main);
+            }
+
+            const nodes = [...nextMain.childNodes].map((node) => document.importNode(node, true));
+            main.replaceChildren(...nodes);
+        };
+
+        if (window.Alpine && typeof window.Alpine.mutateDom === "function") {
+            window.Alpine.mutateDom(swapContent);
+        } else {
+            swapContent();
         }
 
         if (window.Alpine && typeof window.Alpine.initTree === "function") {
