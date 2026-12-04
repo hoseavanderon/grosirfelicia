@@ -22,6 +22,7 @@ class JejakProduk extends Model
         'qty',
         'transaction_id',
         'nomor_nota',
+        'keterangan',
         'stock_after',
     ];
 

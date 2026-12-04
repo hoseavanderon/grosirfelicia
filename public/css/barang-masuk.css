@@ -512,6 +512,51 @@
     background: color-mix(in srgb, #ef4444 6%, var(--card));
 }
 
+.barang-keluar-subtitle {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, var(--text) 60%, transparent);
+}
+
+.barang-keluar-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.barang-keluar-check input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: #18181b;
+}
+
+.barang-keluar-check-card {
+    margin-top: 0.875rem;
+}
+
+.barang-keluar-stock-hint {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    color: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+.barang-keluar-badge {
+    display: inline-flex;
+    margin-top: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: color-mix(in srgb, var(--text) 8%, var(--card));
+    color: var(--text);
+}
+
 @media (max-width: 767px) {
     .barang-masuk-form-table-wrap {
         display: none;

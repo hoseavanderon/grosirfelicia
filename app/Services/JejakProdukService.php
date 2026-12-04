@@ -23,6 +23,26 @@ class JejakProdukService
         return $this->append($userId, $productId, JejakProduk::TYPE_KELUAR, -abs($qty), $transactionId, $nomorNota);
     }
 
+    public function logKeluarEntry(
+        int $userId,
+        int $productId,
+        int $qty,
+        ?string $nomorNota = null,
+        ?string $keterangan = null,
+        ?int $stockAfter = null,
+    ): JejakProduk {
+        return JejakProduk::create([
+            'user_id' => $userId,
+            'product_id' => $productId,
+            'movement_type' => JejakProduk::TYPE_KELUAR,
+            'qty' => -abs($qty),
+            'transaction_id' => null,
+            'nomor_nota' => $nomorNota,
+            'keterangan' => $keterangan,
+            'stock_after' => $stockAfter ?? $this->productStockService->calculateTotalStock($productId),
+        ]);
+    }
+
     public function logMasuk(
         int $userId,
         int $productId,
@@ -78,10 +98,49 @@ class JejakProdukService
         ]);
     }
 
+    public function logBatalKeluarEntry(
+        int $userId,
+        int $productId,
+        int $qty,
+        ?string $nomorNota = null,
+        ?string $keterangan = null,
+        ?int $stockAfter = null,
+    ): JejakProduk {
+        return JejakProduk::create([
+            'user_id' => $userId,
+            'product_id' => $productId,
+            'movement_type' => JejakProduk::TYPE_BATAL,
+            'qty' => abs($qty),
+            'transaction_id' => null,
+            'nomor_nota' => $nomorNota,
+            'keterangan' => $keterangan,
+            'stock_after' => $stockAfter ?? $this->productStockService->calculateTotalStock($productId),
+        ]);
+    }
+
     public function generateGoodsReceiptNota(): string
     {
         $date = now()->format('Ymd');
         $prefix = "RECV-{$date}-";
+
+        $lastNumber = JejakProduk::query()
+            ->where('nomor_nota', 'like', $prefix . '%')
+            ->orderByDesc('id')
+            ->value('nomor_nota');
+
+        $sequence = 1;
+
+        if ($lastNumber) {
+            $sequence = ((int) substr($lastNumber, -3)) + 1;
+        }
+
+        return $prefix . str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+    }
+
+    public function generateGoodsIssueNota(): string
+    {
+        $date = now()->format('Ymd');
+        $prefix = "OUT-{$date}-";
 
         $lastNumber = JejakProduk::query()
             ->where('nomor_nota', 'like', $prefix . '%')
@@ -196,6 +255,12 @@ class JejakProdukService
         // Stock In (incoming goods) never shows a store name.
         if ($entry->movement_type === JejakProduk::TYPE_MASUK) {
             return null;
+        }
+
+        $keterangan = trim((string) ($entry->keterangan ?? ''));
+
+        if ($keterangan !== '') {
+            return $keterangan;
         }
 
         // Store Order / Cancelled Store Order are linked to a transaction.

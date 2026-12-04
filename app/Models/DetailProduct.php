@@ -33,4 +33,9 @@ class DetailProduct extends Model
     {
         return $this->hasMany(BarangMasukLog::class, 'detail_product_id');
     }
+
+    public function barangKeluarLogs()
+    {
+        return $this->hasMany(BarangKeluarLog::class, 'detail_product_id');
+    }
 }

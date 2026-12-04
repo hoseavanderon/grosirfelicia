@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BarangKeluarController;
 use App\Http\Controllers\BarangMasukController;
 use App\Http\Controllers\CekStokController;
 use App\Http\Controllers\CustomerController;
@@ -96,6 +97,34 @@ Route::group(['middleware' => 'auth'], function () {
     Route::delete('/barang-masuk/logs/{id}', [BarangMasukController::class, 'destroyLog'])
         ->whereNumber('id')
         ->name('barang.masuk.logs.destroy');
+
+    Route::get('/barang-keluar', [BarangKeluarController::class, 'index'])
+        ->name('barang.keluar');
+
+    Route::get('/barang-keluar/history', [BarangKeluarController::class, 'history'])
+        ->name('barang.keluar.history');
+
+    Route::get('/barang-keluar/products', [BarangKeluarController::class, 'products'])
+        ->name('barang.keluar.products');
+
+    Route::post('/barang-keluar/draft', [BarangKeluarController::class, 'saveDraft'])
+        ->name('barang.keluar.draft.save');
+
+    Route::delete('/barang-keluar/draft', [BarangKeluarController::class, 'discardDraft'])
+        ->name('barang.keluar.draft.discard');
+
+    Route::post('/barang-keluar', [BarangKeluarController::class, 'store'])
+        ->name('barang.keluar.store');
+
+    Route::get('/barang-keluar/history/list', [BarangKeluarController::class, 'historyList'])
+        ->name('barang.keluar.history.list');
+
+    Route::get('/barang-keluar/history/{date}', [BarangKeluarController::class, 'showByDate'])
+        ->name('barang.keluar.history.show');
+
+    Route::delete('/barang-keluar/logs/{id}', [BarangKeluarController::class, 'destroyLog'])
+        ->whereNumber('id')
+        ->name('barang.keluar.logs.destroy');
 
     Route::get('/langganan', [LanggananController::class, 'index'])
         ->name('langganan');
