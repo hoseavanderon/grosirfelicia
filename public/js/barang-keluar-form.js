@@ -77,7 +77,6 @@ function outgoingGoodsForm(initialDraft = [], initialProducts = null) {
                 product_name: row.product_name || "",
                 expired: row.expired || "",
                 quantity: row.quantity ?? "",
-                kembali_ke_pusat: Boolean(row.kembali_ke_pusat),
             }));
         },
 
@@ -88,7 +87,6 @@ function outgoingGoodsForm(initialDraft = [], initialProducts = null) {
                 product_name: "",
                 expired: "",
                 quantity: "",
-                kembali_ke_pusat: false,
             };
         },
 
@@ -337,8 +335,7 @@ function outgoingGoodsForm(initialDraft = [], initialProducts = null) {
                 (row) =>
                     row.product_id ||
                     row.expired ||
-                    Number(row.quantity) > 0 ||
-                    row.kembali_ke_pusat,
+                    Number(row.quantity) > 0,
             );
         },
 
@@ -560,7 +557,6 @@ function outgoingGoodsForm(initialDraft = [], initialProducts = null) {
                         product_id: row.product_id,
                         expired: row.expired,
                         quantity: Number(row.quantity),
-                        kembali_ke_pusat: Boolean(row.kembali_ke_pusat),
                     })),
                 };
 

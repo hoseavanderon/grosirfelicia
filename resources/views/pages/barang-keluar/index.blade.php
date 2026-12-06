@@ -13,7 +13,7 @@
         <div class="barang-masuk-header">
             <div>
                 <h1 class="barang-masuk-title theme-text">Barang Keluar</h1>
-                <p class="barang-keluar-subtitle">Stok berkurang. Centang jika barang kembali ke pusat.</p>
+                <p class="barang-keluar-subtitle">Stok berkurang.</p>
             </div>
 
             <div class="barang-masuk-actions">
@@ -39,7 +39,6 @@
                             <th>Produk</th>
                             <th>Tanggal Expired</th>
                             <th>Jumlah (PCS)</th>
-                            <th>Ke Pusat</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -89,12 +88,6 @@
                                         :class="quantityIsInvalid(row) ? 'is-invalid' : ''"
                                         placeholder="0">
                                     <p class="barang-keluar-stock-hint" x-show="row.expired" x-text="stockHint(row)"></p>
-                                </td>
-                                <td>
-                                    <label class="barang-keluar-check">
-                                        <input type="checkbox" x-model="row.kembali_ke_pusat" @change="onRowChange()">
-                                        <span>Kembali ke Pusat</span>
-                                    </label>
                                 </td>
                                 <td>
                                     <button type="button" @click="removeRow(row.uid)" class="barang-masuk-delete-btn"
@@ -173,11 +166,6 @@
                                 <p class="barang-keluar-stock-hint" x-show="row.expired" x-text="stockHint(row)"></p>
                             </div>
                         </div>
-
-                        <label class="barang-keluar-check barang-keluar-check-card">
-                            <input type="checkbox" x-model="row.kembali_ke_pusat" @change="onRowChange()">
-                            <span>Kembali ke Pusat</span>
-                        </label>
                     </div>
                 </template>
             </div>

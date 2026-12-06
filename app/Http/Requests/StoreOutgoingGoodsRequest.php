@@ -20,7 +20,6 @@ class StoreOutgoingGoodsRequest extends FormRequest
             'rows.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'rows.*.expired' => ['required', 'date'],
             'rows.*.quantity' => ['required', 'integer', 'min:1'],
-            'rows.*.kembali_ke_pusat' => ['nullable', 'boolean'],
         ];
     }
 

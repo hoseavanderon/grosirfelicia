@@ -88,7 +88,7 @@ function outgoingGoodsHistory(initialRecords = null) {
             this.deletingItemId = null;
         },
 
-        updateRecordCount(dateKey, itemCount, pusatCount = 0) {
+        updateRecordCount(dateKey, itemCount) {
             if (itemCount <= 0) {
                 this.records = this.records.filter(
                     (record) => record.date_key !== dateKey,
@@ -101,7 +101,6 @@ function outgoingGoodsHistory(initialRecords = null) {
                     ? {
                           ...record,
                           item_count: itemCount,
-                          pusat_count: pusatCount,
                       }
                     : record,
             );
@@ -151,8 +150,6 @@ function outgoingGoodsHistory(initialRecords = null) {
                 this.updateRecordCount(
                     data.record.date_key,
                     data.record.items.length,
-                    data.record.items.filter((item) => item.kembali_ke_pusat)
-                        .length,
                 );
                 this.toast(
                     "success",

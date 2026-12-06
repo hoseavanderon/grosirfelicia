@@ -18,7 +18,7 @@ class OutgoingGoodsService
     ) {}
 
     /**
-     * @param  array<int, array{product_id: int, expired: string, quantity: int, kembali_ke_pusat: bool}>  $rows
+     * @param  array<int, array{product_id: int, expired: string, quantity: int}>  $rows
      * @return Collection<int, BarangKeluarLog>
      */
     public function process(int $userId, array $rows): Collection
@@ -40,7 +40,6 @@ class OutgoingGoodsService
                     (int) $row['quantity'],
                 );
 
-                $kembaliKePusat = (bool) ($row['kembali_ke_pusat'] ?? false);
                 $nomorNota = $this->jejakProdukService->generateGoodsIssueNota();
 
                 $this->jejakProdukService->logKeluarEntry(
@@ -48,7 +47,6 @@ class OutgoingGoodsService
                     $product->id,
                     (int) $row['quantity'],
                     $nomorNota,
-                    $kembaliKePusat ? 'Pusat' : null,
                 );
 
                 $this->productStockService->markNeedsStockCheck($product->id);
@@ -58,7 +56,6 @@ class OutgoingGoodsService
                         'detail_product_id' => $detailProduct->id,
                         'jumlah_keluar' => $row['quantity'],
                         'nomor_nota' => $nomorNota,
-                        'kembali_ke_pusat' => $kembaliKePusat,
                         'tanggal_keluar' => $tanggalKeluar,
                         'user_id' => $userId,
                     ]),
@@ -90,7 +87,6 @@ class OutgoingGoodsService
                 (int) $detailProduct->product_id,
                 (int) $log->jumlah_keluar,
                 $log->nomor_nota,
-                $log->kembali_ke_pusat ? 'Pusat' : null,
             );
 
             $this->productStockService->markNeedsStockCheck((int) $detailProduct->product_id);

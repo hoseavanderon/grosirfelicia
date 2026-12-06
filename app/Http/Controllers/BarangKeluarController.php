@@ -91,7 +91,6 @@ class BarangKeluarController extends Controller
             'rows.*.product_name' => ['nullable', 'string'],
             'rows.*.expired' => ['nullable', 'date'],
             'rows.*.quantity' => ['nullable', 'integer', 'min:0'],
-            'rows.*.kembali_ke_pusat' => ['nullable', 'boolean'],
         ]);
 
         Session::put(self::draftKey(), $validated['rows']);
@@ -117,7 +116,6 @@ class BarangKeluarController extends Controller
                 'product_id' => (int) $row['product_id'],
                 'expired' => $row['expired'],
                 'quantity' => (int) $row['quantity'],
-                'kembali_ke_pusat' => (bool) ($row['kembali_ke_pusat'] ?? false),
             ])
             ->all();
 
@@ -144,7 +142,6 @@ class BarangKeluarController extends Controller
             ->select([
                 DB::raw('DATE(tanggal_keluar) as date_key'),
                 DB::raw('COUNT(*) as item_count'),
-                DB::raw('SUM(kembali_ke_pusat) as pusat_count'),
                 DB::raw('MAX(created_at) as last_created_at'),
             ])
             ->groupBy(DB::raw('DATE(tanggal_keluar)'))
@@ -157,7 +154,6 @@ class BarangKeluarController extends Controller
                     'date_key' => $record->date_key,
                     'date_label' => $date->translatedFormat('d F Y'),
                     'item_count' => (int) $record->item_count,
-                    'pusat_count' => (int) $record->pusat_count,
                     'datetime_label' => $date->format('d/m/Y'),
                 ];
             })
@@ -226,7 +222,6 @@ class BarangKeluarController extends Controller
                     $log->detailProduct?->expired,
                 ),
                 'quantity' => (int) $log->jumlah_keluar,
-                'kembali_ke_pusat' => (bool) $log->kembali_ke_pusat,
             ])->values(),
         ];
     }

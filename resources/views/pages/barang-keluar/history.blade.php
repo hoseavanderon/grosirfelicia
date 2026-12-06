@@ -42,9 +42,6 @@
                                     <div class="theme-text text-sm font-semibold" x-text="record.date_label"></div>
                                     <div class="theme-text-muted text-xs">
                                         <span x-text="record.item_count"></span> item
-                                        <span x-show="record.pusat_count > 0">
-                                            · <span x-text="record.pusat_count"></span> kembali ke pusat
-                                        </span>
                                     </div>
                                 </td>
                                 <td>
@@ -65,9 +62,6 @@
                         <div class="barang-masuk-history-card-date" x-text="record.date_label"></div>
                         <div class="barang-masuk-history-card-meta">
                             <span x-text="record.item_count"></span> item
-                            <span x-show="record.pusat_count > 0">
-                                · <span x-text="record.pusat_count"></span> kembali ke pusat
-                            </span>
                         </div>
                         <div class="barang-masuk-history-card-action">
                             <button type="button" @click="openDetail(record.date_key)" class="barang-masuk-view-btn">
@@ -99,7 +93,6 @@
                                     <div class="barang-masuk-detail-exp">
                                         exp : <span x-text="item.expired_label"></span>
                                     </div>
-                                    <div x-show="item.kembali_ke_pusat" class="barang-keluar-badge">Kembali ke Pusat</div>
                                 </div>
 
                                 <div class="flex items-center gap-3">
