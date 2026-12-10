@@ -75,6 +75,7 @@ function kasirPage(categories, products, employeeIdentity = {}) {
 
     return {
         categoryOpen: false,
+        copyingPriceList: false,
         productModal: false,
         cartModal: false,
         confirmCheckoutModal: false,
@@ -280,6 +281,79 @@ function kasirPage(categories, products, employeeIdentity = {}) {
             this.$nextTick(() => {
                 this.initSortable();
             });
+        },
+
+        async copyPriceList() {
+            if (this.copyingPriceList) {
+                return;
+            }
+
+            this.copyingPriceList = true;
+
+            try {
+                const response = await fetch("/kasir/daftar-harga", {
+                    headers: {
+                        Accept: "application/json",
+                        "X-Requested-With": "XMLHttpRequest",
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error("Gagal mengambil list harga");
+                }
+
+                const data = await response.json();
+                const text = data.text || "";
+
+                if (!text.trim()) {
+                    throw new Error("List harga kosong");
+                }
+
+                await this.writeClipboard(text);
+
+                window.dispatchEvent(
+                    new CustomEvent("toast", {
+                        detail: {
+                            type: "success",
+                            title: "Tersalin",
+                            message: "List harga sudah disalin",
+                        },
+                    }),
+                );
+            } catch (error) {
+                window.dispatchEvent(
+                    new CustomEvent("toast", {
+                        detail: {
+                            type: "error",
+                            title: "Gagal",
+                            message: error.message || "Gagal menyalin list harga",
+                        },
+                    }),
+                );
+            } finally {
+                this.copyingPriceList = false;
+            }
+        },
+
+        async writeClipboard(text) {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.left = "-9999px";
+            document.body.appendChild(area);
+            area.select();
+            const copied = document.execCommand("copy");
+            area.remove();
+
+            if (!copied) {
+                throw new Error("Gagal menyalin list harga");
+            }
         },
 
         selectCategory(category) {

@@ -67,6 +67,8 @@
             </div>
 
             <div class="kasir-toolbar-main">
+                <div class="kasir-toolbar-actions">
+                    <div class="kasir-toolbar-category">
                 <label class="kasir-label">
                     Pilih Kategori
                 </label>
@@ -101,6 +103,13 @@
 
                     </div>
 
+                </div>
+                </div>
+
+                <button type="button" class="copy-price-button" @click="copyPriceList()"
+                    :disabled="copyingPriceList">
+                    <span x-text="copyingPriceList ? 'Menyalin...' : 'Copy List Harga'"></span>
+                </button>
                 </div>
             </div>
 

@@ -12,9 +12,14 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Support\CopyNameSuggester;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
 use Illuminate\Support\Facades\Auth;
 use Filament\Tables\Filters\QueryBuilder;
 use Filament\Forms\Components\HasManyRepeater;
@@ -45,6 +50,27 @@ class ProductResource extends Resource
                 TextInput::make('nama_produk')
                     ->label('Nama Barang')
                     ->required()
+                    ->maxLength(255)
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(function (?string $state, Set $set, Get $get): void {
+                        $suggestion = (new CopyNameSuggester())->suggest($state);
+                        $current = trim((string) $get('nama_copy'));
+                        $previous = (string) $get('nama_copy_suggestion');
+
+                        if ($current === '' || $current === $previous) {
+                            $set('nama_copy', $suggestion);
+                        }
+
+                        $set('nama_copy_suggestion', $suggestion);
+                    }),
+
+                Hidden::make('nama_copy_suggestion')
+                    ->dehydrated(false)
+                    ->default(fn (?Product $record) => (new CopyNameSuggester())->suggest($record?->nama_produk)),
+
+                TextInput::make('nama_copy')
+                    ->label('Hasil Copy')
+                    ->helperText('Nama pendek di list harga. Terisi otomatis dari nama barang, masih bisa diubah.')
                     ->maxLength(255),
 
                 TextInput::make('harga_jual')
@@ -78,6 +104,10 @@ class ProductResource extends Resource
                     ->rowIndex(),
                 TextColumn::make('brand.brand')->label('Merk'),
                 TextColumn::make('nama_produk')->searchable()->label('Nama'),
+                TextInputColumn::make('nama_copy')
+                    ->label('Hasil Copy')
+                    ->searchable()
+                    ->rules(['nullable', 'max:255']),
                 TextColumn::make('harga_jual')
                     ->label('Harga')
                     ->formatStateUsing(fn ($state) => number_format($state, 0, ',', '.')),

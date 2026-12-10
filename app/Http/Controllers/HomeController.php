@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\Product;
+use App\Services\PriceListService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -153,6 +155,13 @@ class HomeController extends Controller
                 'employeeIdentityReady'
             )
         );
+    }
+
+    public function priceList(PriceListService $priceList): JsonResponse
+    {
+        return response()->json([
+            'text' => $priceList->forUser((int) Auth::id()),
+        ]);
     }
 
     public function reorder(Request $request)

@@ -27,6 +27,9 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/home', [HomeController::class, 'index'])
         ->name('home');
 
+    Route::get('/kasir/daftar-harga', [HomeController::class, 'priceList'])
+        ->name('kasir.price-list');
+
     Route::post('/kasir/employee', [EmployeeIdentityController::class, 'store'])
         ->name('kasir.employee.store');
     Route::post('/products/reorder', [HomeController::class, 'reorder']

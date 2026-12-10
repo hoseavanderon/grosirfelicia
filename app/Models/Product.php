@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CopyNameSuggester;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -20,6 +21,7 @@ class Product extends Model
         'user_id',
         'brand_id',
         'nama_produk',
+        'nama_copy',
         'harga_jual',
         'sort_order',
         'stock_check_status',
@@ -62,5 +64,15 @@ class Product extends Model
     public function needsStockCheck(): bool
     {
         return (int) $this->stock_check_status === self::STOCK_CHECK_REQUIRED;
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product): void {
+            if (blank($product->nama_copy)) {
+                $suggested = (new CopyNameSuggester())->suggest($product->nama_produk);
+                $product->nama_copy = $suggested !== '' ? $suggested : null;
+            }
+        });
     }
 }
