@@ -28,7 +28,6 @@ class JejakProdukService
         int $productId,
         int $qty,
         ?string $nomorNota = null,
-        ?string $keterangan = null,
         ?int $stockAfter = null,
     ): JejakProduk {
         return JejakProduk::create([
@@ -38,7 +37,6 @@ class JejakProdukService
             'qty' => -abs($qty),
             'transaction_id' => null,
             'nomor_nota' => $nomorNota,
-            'keterangan' => $keterangan,
             'stock_after' => $stockAfter ?? $this->productStockService->calculateTotalStock($productId),
         ]);
     }
@@ -103,7 +101,6 @@ class JejakProdukService
         int $productId,
         int $qty,
         ?string $nomorNota = null,
-        ?string $keterangan = null,
         ?int $stockAfter = null,
     ): JejakProduk {
         return JejakProduk::create([
@@ -113,7 +110,6 @@ class JejakProdukService
             'qty' => abs($qty),
             'transaction_id' => null,
             'nomor_nota' => $nomorNota,
-            'keterangan' => $keterangan,
             'stock_after' => $stockAfter ?? $this->productStockService->calculateTotalStock($productId),
         ]);
     }
@@ -255,12 +251,6 @@ class JejakProdukService
         // Stock In (incoming goods) never shows a store name.
         if ($entry->movement_type === JejakProduk::TYPE_MASUK) {
             return null;
-        }
-
-        $keterangan = trim((string) ($entry->keterangan ?? ''));
-
-        if ($keterangan !== '') {
-            return $keterangan;
         }
 
         // Store Order / Cancelled Store Order are linked to a transaction.
