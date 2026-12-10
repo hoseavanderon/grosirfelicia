@@ -117,7 +117,13 @@ class LanggananController extends Controller
         return Transaction::query()
             ->with([
                 'customer',
-                'detailTransactions.detailProduct.product',
+                'detailTransactions.detailProduct' => function ($query) {
+                    $query->withTrashed()->with([
+                        'product' => function ($productQuery) {
+                            $productQuery->withTrashed();
+                        },
+                    ]);
+                },
             ])
             ->where('user_id', Auth::id())
             ->where('customer_id', $customerId)
