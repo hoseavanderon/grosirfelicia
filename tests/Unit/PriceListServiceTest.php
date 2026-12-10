@@ -56,4 +56,20 @@ class PriceListServiceTest extends TestCase
         $this->assertSame('Terimakasih🙏🙏👌', $lines[11]);
         $this->assertStringNotContainsString('*', $lines[5]);
     }
+
+    public function test_puts_vcr_groups_before_sp_groups(): void
+    {
+        $sorted = (new PriceListService(new CopyNameSuggester()))->sortGroups([
+            ['category' => 'SP', 'brand' => 'XL', 'title' => 'SP XL'],
+            ['category' => 'VCR', 'brand' => 'TRI', 'title' => 'VCR TRI'],
+            ['category' => 'AKSESORIS', 'brand' => 'ROBOT', 'title' => 'AKSESORIS ROBOT'],
+            ['category' => '#VC', 'brand' => 'AXIS', 'title' => '#VC AXIS'],
+            ['category' => 'SP', 'brand' => 'AXIS', 'title' => 'SP AXIS'],
+        ]);
+
+        $this->assertSame(
+            ['#VC AXIS', 'VCR TRI', 'SP AXIS', 'SP XL', 'AKSESORIS ROBOT'],
+            array_column($sorted, 'title'),
+        );
+    }
 }

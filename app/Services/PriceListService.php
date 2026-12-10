@@ -92,12 +92,42 @@ class PriceListService
                         ->all(),
                 ];
             })
-            ->sortBy([
-                ['category', 'asc'],
-                ['brand', 'asc'],
+            ->pipe(fn ($groups) => collect($this->sortGroups($groups->all())))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * VCR dulu, lalu SP, kelompok lain di belakang. Di dalam kelompok yang sama, urut provider.
+     *
+     * @param  array<int, array{title?: string, category?: string, brand?: string}>  $groups
+     * @return array<int, array{title?: string, category?: string, brand?: string}>
+     */
+    public function sortGroups(array $groups): array
+    {
+        return collect($groups)
+            ->sortBy(fn (array $group) => [
+                $this->categoryRank((string) ($group['category'] ?? '')),
+                mb_strtolower((string) ($group['brand'] ?? '')),
+                mb_strtolower((string) ($group['category'] ?? '')),
             ])
             ->values()
             ->all();
+    }
+
+    private function categoryRank(string $category): int
+    {
+        $name = mb_strtoupper(trim(ltrim(trim($category), '#')));
+
+        if (preg_match('/^VCR\b/u', $name) || preg_match('/^VC\b/u', $name)) {
+            return 0;
+        }
+
+        if (preg_match('/^SP\b/u', $name)) {
+            return 1;
+        }
+
+        return 2;
     }
 
     private function displayName(Product $product): string
