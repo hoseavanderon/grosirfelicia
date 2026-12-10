@@ -18,6 +18,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TextInputColumn;
 use Illuminate\Support\Facades\Auth;
@@ -107,7 +108,13 @@ class ProductResource extends Resource
                 TextInputColumn::make('nama_copy')
                     ->label('Hasil Copy')
                     ->searchable()
-                    ->rules(['nullable', 'max:255']),
+                    ->rules(['nullable', 'max:255'])
+                    ->afterStateUpdated(function (): void {
+                        Notification::make()
+                            ->success()
+                            ->title('Hasil copy disimpan')
+                            ->send();
+                    }),
                 TextColumn::make('harga_jual')
                     ->label('Harga')
                     ->formatStateUsing(fn ($state) => number_format($state, 0, ',', '.')),
