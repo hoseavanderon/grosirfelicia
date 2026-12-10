@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs on git push. Local database is migrated here.
+# The online site migrates itself on the next page load after deploy.
+
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root" || exit 0
+
+if command -v php >/dev/null 2>&1; then
+    PHP=$(command -v php)
+elif [ -x "/c/xampp/php/php.exe" ]; then
+    PHP="/c/xampp/php/php.exe"
+else
+    exit 0
+fi
+
+"$PHP" artisan migrate --force || true
+
+exit 0

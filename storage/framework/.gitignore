@@ -1,4 +1,6 @@
 compiled.php
+migration-fingerprint
+migration.lock
 config.php
 down
 events.scanned.php
