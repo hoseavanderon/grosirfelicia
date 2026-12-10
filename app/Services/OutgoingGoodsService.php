@@ -23,6 +23,8 @@ class OutgoingGoodsService
      */
     public function process(int $userId, array $rows): Collection
     {
+        BarangKeluarLog::ensureTable();
+
         $tanggalKeluar = now()->toDateString();
 
         return DB::transaction(function () use ($userId, $rows, $tanggalKeluar) {
@@ -68,6 +70,8 @@ class OutgoingGoodsService
 
     public function deleteLog(int $userId, int $logId): array
     {
+        BarangKeluarLog::ensureTable();
+
         return DB::transaction(function () use ($userId, $logId) {
             $log = BarangKeluarLog::query()
                 ->with(['detailProduct'])

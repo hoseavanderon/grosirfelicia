@@ -19,7 +19,9 @@ class BarangKeluarController extends Controller
 
     public function __construct(
         private readonly OutgoingGoodsService $outgoingGoodsService,
-    ) {}
+    ) {
+        BarangKeluarLog::ensureTable();
+    }
 
     public function index()
     {
